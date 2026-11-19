@@ -57,7 +57,7 @@ export default function AboutSection() {
             alt="Tim Event Organizer Salt and Light sedang merencanakan acara di Jakarta"
             width={600}
             height={400}
-            className="mb-6 object-cover w-full aspect-[3/2]"
+            className="mb-6 object-cover w-full aspect-3/2"
             sizes="(max-width: 768px) 100vw, 50vw"
           />
 

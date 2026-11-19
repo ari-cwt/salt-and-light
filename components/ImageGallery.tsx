@@ -165,8 +165,8 @@ export default function DynamicGallery({
           {portfolioSections.map(([eventName, eventItems], index) => (
             <div key={eventName} className="relative pt-6 first:pt-0">
               {index !== 0 && (
-                <div className="absolute top-0 left-0 w-full h-[3px] bg-gradient-to-r from-transparent via-gray-300 to-transparent overflow-hidden mb-12">
-                  <div className="w-2/3 h-full bg-gradient-to-r from-transparent via-amber-400 to-transparent animate-border-slide"></div>
+                <div className="absolute top-0 left-0 w-full h-[3px] bg-linear-to-r from-transparent via-gray-300 to-transparent overflow-hidden mb-12">
+                  <div className="w-2/3 h-full bg-linear-to-r from-transparent via-amber-400 to-transparent animate-border-slide"></div>
                 </div>
               )}
 
@@ -192,7 +192,7 @@ export default function DynamicGallery({
 
       {/* FULL-SCREEN MODAL */}
       {selectedMedia && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 p-4 md:p-12 animate-in fade-in duration-200">
+        <div className="fixed inset-0 z-100 flex items-center justify-center bg-black/95 p-4 md:p-12 animate-in fade-in duration-200">
           <button
             onClick={() => setSelectedMedia(null)}
             className="absolute top-4 right-4 md:top-8 md:right-8 text-white z-50 p-2 hover:bg-white/20 rounded-full transition"
