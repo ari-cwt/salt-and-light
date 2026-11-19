@@ -1,91 +1,68 @@
-"use client";
-
 import Image from "next/image";
-import { Roboto, Noto_Serif_Display } from "next/font/google";
 
-// Define the fonts for use in the component
-const notoSerifDisplay = Noto_Serif_Display({
-  subsets: ["latin"],
-  weight: ["400"],
-});
-const roboto = Roboto({
-  subsets: ["latin"],
-  weight: ["400", "700"],
-  style: ["normal", "italic"],
-});
-
-// --- Data Structure for Media Items (MUTED PROPERTY ADDED HERE) ---
-type MediaType = "image" | "video" | "youtube";
+type MediaType = "image" | "video";
 
 interface MediaItem {
   type: MediaType;
-  src: string; // src for image/video, video ID for youtube
+  src: string;
   alt: string;
-  // Video-specific props for optimization
   loop?: boolean;
   autoplay?: boolean;
   controls?: boolean;
   poster?: string;
-  muted?: boolean; // <-- CORRECTED: Muted property is now included
+  muted?: boolean;
 }
 
 const portfolioData: MediaItem[] = [
-  // Grid 1 (Big Item) - Local Image
   {
     type: "image",
     src: "/decoration-1.webp",
-    alt: "Grand Event Setup",
+    alt: "Dekorasi utama acara besar oleh Salt & Light di Jakarta",
   },
-
-  // Grid 2: 2x2 nested grid (2 images, 2 videos) - Local Assets
   {
     type: "image",
     src: "/decoration-2.webp",
-    alt: "Grand Event Setup",
+    alt: "Detail penataan dekorasi panggung dan lighting Salt & Light",
   },
   {
     type: "image",
     src: "/decoration-3.webp",
-    alt: "Grand Event Setup",
+    alt: "Rangkaian bunga dan dekorasi meja tamu acara Salt & Light",
   },
   {
     type: "image",
     src: "/decoration-4.webp",
-    alt: "Grand Event Setup",
+    alt: "Dekorasi backdrop acara pernikahan dan korporat Salt & Light",
   },
   {
     type: "image",
     src: "/decoration-5.webp",
-    alt: "Grand Event Setup",
+    alt: "Konsep dekorasi ruang acara intimate bersama Salt & Light",
   },
-
-  // Grid 3: Same as Grid 2 - Local Assets & YouTube
   {
     type: "image",
     src: "/decoration-6.webp",
-    alt: "Grand Event Setup",
+    alt: "Tata dekorasi area masuk dan photobooth acara Salt & Light",
   },
   {
     type: "image",
     src: "/decoration-7.webp",
-    alt: "Grand Event Setup",
+    alt: "Penataan pencahayaan hangat dan dekorasi venue Salt & Light",
   },
   {
     type: "image",
     src: "/decoration-8.webp",
-    alt: "Grand Event Setup",
+    alt: "Detail dekorasi floral dan elemen artistik Salt & Light",
   },
   {
     type: "image",
     src: "/decoration-9.webp",
-    alt: "Grand Event Setup",
+    alt: "Suasana dekorasi keseluruhan event produksi Salt & Light",
   },
-
-  // Grid 4 (Big Video) - Local Video
   {
     type: "video",
     src: "/salt.mp4",
-    alt: "Event Montage",
+    alt: "Video montase dokumentasi acara Salt & Light Event Organizer",
     controls: false,
     autoplay: true,
     loop: true,
@@ -93,9 +70,7 @@ const portfolioData: MediaItem[] = [
   },
 ];
 
-// --- Reusable Portofolio Item Component ---
 const PortofolioItem = ({ item }: { item: MediaItem }) => {
-  // Destructuring updated to include muted
   const {
     type,
     src,
@@ -106,54 +81,34 @@ const PortofolioItem = ({ item }: { item: MediaItem }) => {
     poster,
     muted,
   } = item;
+
   const commonClasses = "object-cover w-full h-full";
   const hoverClasses =
     "group-hover:scale-105 transition-transform duration-500";
 
-  let content;
-
-  if (type === "image") {
-    content = (
-      <Image
-        src={src}
-        alt={alt}
-        fill
-        className={`${commonClasses} ${hoverClasses}`}
-        sizes="(max-width: 768px) 100vw, 50vw"
-        priority={src === portfolioData[0].src}
-      />
-    );
-  } else if (type === "video") {
-    content = (
-      <video
-        src={src}
-        controls={controls}
-        loop={loop}
-        // Use the muted prop if explicitly set, otherwise infer based on controls
-        muted={muted ?? !controls}
-        autoPlay={autoplay || !controls}
-        playsInline
-        poster={poster}
-        className={`${commonClasses} ${hoverClasses}`}
-      />
-    );
-  } else if (type === "youtube") {
-    // For YouTube, use the embed URL and standard attributes
-    content = (
-      <iframe
-        src={`https://www.youtube.com/embed/${src}`}
-        title={alt}
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-        allowFullScreen
-        className={commonClasses}
-      ></iframe>
-    );
-  }
-
   return (
-    // Wrapper maintains aspect ratio and allows hover group
     <div className="relative w-full aspect-square overflow-hidden group cursor-pointer">
-      {content}
+      {type === "image" ? (
+        <Image
+          src={src}
+          alt={alt}
+          fill
+          className={`${commonClasses} ${hoverClasses}`}
+          sizes="(max-width: 768px) 100vw, 50vw"
+        />
+      ) : (
+        <video
+          src={src}
+          controls={controls}
+          loop={loop}
+          muted={muted ?? !controls}
+          autoPlay={autoplay || !controls}
+          playsInline
+          poster={poster}
+          aria-label={alt}
+          className={`${commonClasses} ${hoverClasses}`}
+        />
+      )}
     </div>
   );
 };
@@ -161,29 +116,24 @@ const PortofolioItem = ({ item }: { item: MediaItem }) => {
 export default function PortofolioPage() {
   return (
     <section
-      className={`${roboto.className} min-h-screen bg-primary/50 py-20 px-6 md:px-12 scroll-mt-24`}
       id="portfolio"
+      className="min-h-screen bg-primary/50 py-20 px-6 md:px-12 scroll-mt-24"
     >
       <div className="max-w-6xl mx-auto px-2">
-        {/* Title */}
         <div className="mb-16 md:text-left">
-          <h1 className="text-4xl md:text-6xl font-bold mb-4">
+          <h2 className="text-4xl md:text-6xl font-bold mb-4">
             PORTOFOLIO KAMI
-          </h1>
-          <p
-            className={`${roboto.className} italic text-gray-700 max-w-2xl mx-auto md:mx-0`}
-          >
+          </h2>
+          <p className="italic text-gray-700 max-w-2xl mx-auto md:mx-0">
             From grand celebrations to intimate gatherings — explore the
-            artistry, creativity, and passion behind every Salt & Light event.
+            artistry, creativity, and passion behind every Salt &amp; Light
+            event.
           </p>
         </div>
 
-        {/* 2x2 Main Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* Grid 1: One big item */}
           <PortofolioItem item={portfolioData[0]} />
 
-          {/* Grid 2: 2x2 nested grid */}
           <div className="grid grid-cols-2 grid-rows-2 gap-4">
             <PortofolioItem item={portfolioData[1]} />
             <PortofolioItem item={portfolioData[2]} />
@@ -191,7 +141,6 @@ export default function PortofolioPage() {
             <PortofolioItem item={portfolioData[4]} />
           </div>
 
-          {/* Grid 3: Same as Grid 2 */}
           <div className="grid grid-cols-2 grid-rows-2 gap-4">
             <PortofolioItem item={portfolioData[5]} />
             <PortofolioItem item={portfolioData[6]} />
@@ -199,7 +148,6 @@ export default function PortofolioPage() {
             <PortofolioItem item={portfolioData[8]} />
           </div>
 
-          {/* Grid 4: One big item */}
           <PortofolioItem item={portfolioData[9]} />
         </div>
       </div>

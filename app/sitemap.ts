@@ -1,12 +1,14 @@
-import { MetadataRoute } from "next";
+import type { MetadataRoute } from "next";
 
-export default function robots(): MetadataRoute.Sitemap {
+export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = "https://saltandlightevent.com";
+  const lastModified = new Date();
+
   return [
     {
-      url: baseUrl,
-      lastModified: new Date(),
-      changeFrequency: "yearly",
+      url: `${baseUrl}/dekorasi`,
+      lastModified,
+      changeFrequency: "weekly",
       priority: 1,
     },
   ];

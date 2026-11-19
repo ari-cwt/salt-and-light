@@ -1,13 +1,30 @@
-// app/dekorasi/page.tsx
+import type { Metadata } from "next";
 import fs from "fs/promises";
 import path from "path";
 import DecorPricelistSection from "@/components/DecorPriceList";
 import ImageGallery from "@/components/ImageGallery";
-import FloatingPriceButton from "@/components/FloatingPriceButton"; // Import the new component
+import FloatingPriceButton from "@/components/FloatingPriceButton";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 
 export const revalidate = 3600;
+
+export const metadata: Metadata = {
+  title: "Jasa Dekorasi Event & Wedding Jakarta",
+  description:
+    "Galeri portofolio dan daftar harga jasa dekorasi pernikahan, acara korporat, dan event spesial di Jakarta bersama Salt & Light Event Organizer.",
+  alternates: {
+    canonical: "/dekorasi",
+  },
+  openGraph: {
+    title:
+      "Jasa Dekorasi Event & Wedding Jakarta | Salt & Light Event Organizer",
+    description:
+      "Galeri portofolio dan daftar harga jasa dekorasi pernikahan, acara korporat, dan event spesial di Jakarta bersama Salt & Light Event Organizer.",
+    url: "/dekorasi",
+    type: "website",
+  },
+};
 
 export type GalleryMedia = {
   id: string;
@@ -16,6 +33,11 @@ export type GalleryMedia = {
   eventName: string;
   type: "image" | "video";
 };
+
+function formatReadableName(rawName: string): string {
+  const withoutExtension = rawName.replace(/\.[^/.]+$/, "");
+  return withoutExtension.replace(/[-_]+/g, " ").replace(/\s+/g, " ").trim();
+}
 
 async function fetchDecorMedia(): Promise<GalleryMedia[]> {
   const mediaList: GalleryMedia[] = [];
@@ -27,17 +49,19 @@ async function fetchDecorMedia(): Promise<GalleryMedia[]> {
     for (const item of items) {
       if (item.isDirectory()) {
         const eventName = item.name;
+        const readableEvent = formatReadableName(eventName);
         const folderPath = path.join(baseDir, eventName);
         const files = await fs.readdir(folderPath);
 
         for (const file of files) {
           if (file.startsWith(".")) continue;
           const isVideo = /\.(mp4|webm|ogg|mov)$/i.test(file);
+          const readableFile = formatReadableName(file);
 
           mediaList.push({
             id: `${eventName}-${file}`,
             src: `/dekorasi/${eventName}/${file}`,
-            alt: `Dekorasi ${eventName} - ${file}`,
+            alt: `Dekorasi ${readableEvent} - ${readableFile}`,
             eventName: eventName,
             type: isVideo ? "video" : "image",
           });
@@ -45,11 +69,12 @@ async function fetchDecorMedia(): Promise<GalleryMedia[]> {
       } else {
         if (item.name.startsWith(".")) continue;
         const isVideo = /\.(mp4|webm|ogg|mov)$/i.test(item.name);
+        const readableFile = formatReadableName(item.name);
 
         mediaList.push({
           id: `umum-${item.name}`,
           src: `/dekorasi/${item.name}`,
-          alt: `Dekorasi Umum - ${item.name}`,
+          alt: `Dekorasi Koleksi Umum - ${readableFile}`,
           eventName: "Koleksi Umum",
           type: isVideo ? "video" : "image",
         });
@@ -68,10 +93,9 @@ export default async function Decoration() {
 
   return (
     <div className="flex min-h-screen flex-col w-full relative">
-      {/* BACK BUTTON */}
       <div className="w-full max-w-7xl mx-auto px-4 pt-6">
         <Link
-          href="/home"
+          href="/?home=1"
           className="inline-flex items-center gap-2 bg-primary px-4 py-2 rounded-full shadow-md text-gray-800 text-sm font-medium hover:bg-amber-200 transition"
         >
           <ArrowLeft className="w-4 h-4" />
@@ -83,7 +107,6 @@ export default async function Decoration() {
 
       <DecorPricelistSection />
 
-      {/* The auto-hiding button is perfectly encapsulated here */}
       <FloatingPriceButton />
     </div>
   );
